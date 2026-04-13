@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isProfileOwner(profileId) {
+      return isAuthenticated() && request.auth.uid == profileId;
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidWorkplace(data) {
+      return data.userId == request.auth.uid &&
+             isValidString(data.name, 100) &&
+             data.type in ['shift', 'extra_hours', 'simple_service'];
+    }
+
+    function isValidService(data) {
+      return data.userId == request.auth.uid &&
+             isValidString(data.workplaceId, 100) &&
+             isValidString(data.service_date, 20);
+    }
+
+    function isValidNote(data) {
+      return data.userId == request.auth.uid &&
+             isValidString(data.title, 200) &&
+             isValidString(data.content, 5000);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User Profiles
+    match /profiles/{profileId} {
+      allow read, write: if isProfileOwner(profileId);
+    }
+
+    // Workplaces
+    match /workplaces/{workplaceId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidWorkplace(request.resource.data);
+      allow update: if isAuthenticated() && isDocOwner() && isValidWorkplace(request.resource.data);
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    // Services
+    match /services/{serviceId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidService(request.resource.data);
+      allow update: if isAuthenticated() && isDocOwner() && isValidService(request.resource.data);
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    // Notes
+    match /notes/{noteId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidNote(request.resource.data);
+      allow update: if isAuthenticated() && isDocOwner() && isValidNote(request.resource.data);
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+  }
+}

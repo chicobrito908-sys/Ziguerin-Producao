@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "User Profile",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "full_name": { "type": "string" },
+        "avatar_url": { "type": "string" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email"]
+    },
+    "GMFShift": {
+      "title": "GMF Shift",
+      "description": "Shift records for GMF (24x72)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shift_date": { "type": "string", "format": "date" },
+        "entry_time": { "type": "string" },
+        "exit_time": { "type": "string" },
+        "observations": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shift_date", "entry_time"]
+    },
+    "SupriService": {
+      "title": "Supri Service",
+      "description": "Extra service records for SUPRI",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "service_date": { "type": "string", "format": "date" },
+        "entry_time": { "type": "string" },
+        "exit_time": { "type": "string" },
+        "had_lunch": { "type": "boolean" },
+        "base_value": { "type": "number" },
+        "extra_minutes": { "type": "number" },
+        "extra_value": { "type": "number" },
+        "total_value": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "service_date", "entry_time", "exit_time", "total_value"]
+    },
+    "CalcadinhaService": {
+      "title": "Calcadinha Service",
+      "description": "Service records for Calcadinha Bar",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "service_date": { "type": "string", "format": "date" },
+        "start_time": { "type": "string" },
+        "end_time": { "type": "string" },
+        "base_value": { "type": "number" },
+        "total_value": { "type": "number" },
+        "observations": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "service_date", "start_time", "total_value"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Quick notes",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "important": { "type": "boolean" },
+        "category": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content"]
+    },
+    "Workplace": {
+      "title": "Workplace",
+      "description": "Custom workplaces defined by the user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { 
+          "type": "string", 
+          "enum": ["shift", "extra_hours", "simple_service"],
+          "description": "shift (GMF style), extra_hours (SUPRI style), simple_service (Calcadinha style)"
+        },
+        "color": { "type": "string" },
+        "icon": { "type": "string" },
+        "scale": { 
+          "type": "string", 
+          "enum": ["24x72", "12x36", "2x2", "5x2", "other"],
+          "description": "Escala de trabalho para plantões"
+        },
+        "default_base_value": { "type": "number" },
+        "lunch_allowance_value": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "type"]
+    },
+    "UnifiedService": {
+      "title": "Unified Service",
+      "description": "Generic service records linked to a workplace",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workplaceId": { "type": "string" },
+        "service_date": { "type": "string", "format": "date" },
+        "entry_time": { "type": "string" },
+        "exit_time": { "type": "string" },
+        "shift_type": { "type": "string", "description": "Ex: Tarde, Integral, Manhã" },
+        "base_value": { "type": "number" },
+        "extra_value": { "type": "number" },
+        "lunch_value": { "type": "number" },
+        "expense_value": { "type": "number", "description": "Gasto com combustível, alimentação extra, etc." },
+        "expense_description": { "type": "string" },
+        "total_value": { "type": "number" },
+        "net_profit": { "type": "number", "description": "Total - Gastos" },
+        "had_lunch": { "type": "boolean" },
+        "has_overtime": { "type": "boolean" },
+        "overtime_hours": { "type": "number" },
+        "overtime_minutes": { "type": "number" },
+        "overtime_reason": { "type": "string" },
+        "overtime_compensation": { "type": "string", "enum": ["banco", "remunerada"] },
+        "observations": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "workplaceId", "service_date", "entry_time"]
+    }
+  },
+  "firestore": {
+    "profiles": {
+      "schema": "Profile",
+      "description": "User profiles"
+    },
+    "workplaces": {
+      "schema": "Workplace",
+      "description": "User custom workplaces"
+    },
+    "services": {
+      "schema": "UnifiedService",
+      "description": "Unified service records"
+    },
+    "notes": {
+      "schema": "Note",
+      "description": "User notes"
+    }
+  }
+}
